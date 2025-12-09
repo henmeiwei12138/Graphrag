@@ -1,0 +1,248 @@
+{
+  "entities": [
+    {
+      "name": "P-101离心泵",
+      "type": "Equipment",
+      "attributes": {
+        "description": "设备: P-101离心泵"
+      },
+      "aliases": []
+    },
+    {
+      "name": "出口压力下降20%，伴随异常振动",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "故障现象: 出口压力下降20%，伴随异常振动"
+      },
+      "aliases": []
+    },
+    {
+      "name": "叶轮堵塞",
+      "type": "Cause",
+      "attributes": {
+        "description": "故障原因: 叶轮堵塞"
+      },
+      "aliases": []
+    },
+    {
+      "name": "停机并清理叶轮异物",
+      "type": "Solution",
+      "attributes": {
+        "description": "解决方案: 停机并清理叶轮异物"
+      },
+      "aliases": []
+    },
+    {
+      "name": "V-201反应釜",
+      "type": "Equipment",
+      "attributes": {
+        "description": "设备: V-201反应釜"
+      },
+      "aliases": []
+    },
+    {
+      "name": "机械密封出现泄漏，现场有明显物料滴落",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "故障现象: 机械密封出现泄漏，现场有明显物料滴落"
+      },
+      "aliases": []
+    },
+    {
+      "name": "法兰连接螺栓松动",
+      "type": "Cause",
+      "attributes": {
+        "description": "故障原因: 法兰连接螺栓松动"
+      },
+      "aliases": []
+    },
+    {
+      "name": "派维修工紧固所有螺栓，泄漏停止",
+      "type": "Solution",
+      "attributes": {
+        "description": "解决方案: 派维修工紧固所有螺栓，泄漏停止"
+      },
+      "aliases": []
+    },
+    {
+      "name": "M-301电动机",
+      "type": "Equipment",
+      "attributes": {
+        "description": "设备: M-301电动机"
+      },
+      "aliases": []
+    },
+    {
+      "name": "异常声音，温度升高至85°C",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "故障现象: 异常声音，温度升高至85°C"
+      },
+      "aliases": []
+    },
+    {
+      "name": "轴承润滑不足",
+      "type": "Cause",
+      "attributes": {
+        "description": "故障原因: 轴承润滑不足"
+      },
+      "aliases": []
+    },
+    {
+      "name": "更换轴承并补充润滑脂",
+      "type": "Solution",
+      "attributes": {
+        "description": "解决方案: 更换轴承并补充润滑脂"
+      },
+      "aliases": []
+    },
+    {
+      "name": "T-401换热器",
+      "type": "Equipment",
+      "attributes": {
+        "description": "设备: T-401换热器"
+      },
+      "aliases": []
+    },
+    {
+      "name": "出口温度异常升高，从正常的60°C上升到85°C",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "故障现象: 出口温度异常升高，从正常的60°C上升到85°C"
+      },
+      "aliases": []
+    },
+    {
+      "name": "管程结垢严重，影响换热效率",
+      "type": "Cause",
+      "attributes": {
+        "description": "故障原因: 管程结垢严重，影响换热效率"
+      },
+      "aliases": []
+    },
+    {
+      "name": "停机进行化学清洗，去除管程内的污垢",
+      "type": "Solution",
+      "attributes": {
+        "description": "解决方案: 停机进行化学清洗，去除管程内的污垢"
+      },
+      "aliases": []
+    },
+    {
+      "name": "流量不足，出口压力仅为正常值的70%",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "故障现象: 流量不足，出口压力仅为正常值的70%"
+      },
+      "aliases": []
+    },
+    {
+      "name": "入口阀门未完全开启，过滤器轻微堵塞",
+      "type": "Cause",
+      "attributes": {
+        "description": "故障原因: 入口阀门未完全开启，过滤器轻微堵塞"
+      },
+      "aliases": []
+    },
+    {
+      "name": "完全开启入口阀门并清理过滤器",
+      "type": "Solution",
+      "attributes": {
+        "description": "解决方案: 完全开启入口阀门并清理过滤器"
+      },
+      "aliases": []
+    }
+  ],
+  "relationships": [
+    {
+      "start_entity": "P-101离心泵",
+      "end_entity": "出口压力下降20%，伴随异常振动",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "出口压力下降20%，伴随异常振动",
+      "end_entity": "叶轮堵塞",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "叶轮堵塞",
+      "end_entity": "停机并清理叶轮异物",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "V-201反应釜",
+      "end_entity": "机械密封出现泄漏，现场有明显物料滴落",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "机械密封出现泄漏，现场有明显物料滴落",
+      "end_entity": "法兰连接螺栓松动",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "法兰连接螺栓松动",
+      "end_entity": "派维修工紧固所有螺栓，泄漏停止",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "M-301电动机",
+      "end_entity": "异常声音，温度升高至85°C",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "异常声音，温度升高至85°C",
+      "end_entity": "轴承润滑不足",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "轴承润滑不足",
+      "end_entity": "更换轴承并补充润滑脂",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "T-401换热器",
+      "end_entity": "出口温度异常升高，从正常的60°C上升到85°C",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "出口温度异常升高，从正常的60°C上升到85°C",
+      "end_entity": "管程结垢严重，影响换热效率",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "管程结垢严重，影响换热效率",
+      "end_entity": "停机进行化学清洗，去除管程内的污垢",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "P-101离心泵",
+      "end_entity": "流量不足，出口压力仅为正常值的70%",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "流量不足，出口压力仅为正常值的70%",
+      "end_entity": "入口阀门未完全开启，过滤器轻微堵塞",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "入口阀门未完全开启，过滤器轻微堵塞",
+      "end_entity": "完全开启入口阀门并清理过滤器",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    }
+  ]
+}

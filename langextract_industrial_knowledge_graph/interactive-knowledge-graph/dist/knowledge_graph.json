@@ -1,0 +1,159 @@
+{
+  "entities": [
+    {
+      "name": "P-101离心泵",
+      "type": "Equipment",
+      "attributes": {
+        "description": "离心泵设备",
+        "location": "车间A"
+      },
+      "aliases": []
+    },
+    {
+      "name": "V-201反应釜",
+      "type": "Equipment",
+      "attributes": {
+        "description": "反应釜设备",
+        "location": "车间B"
+      },
+      "aliases": []
+    },
+    {
+      "name": "M-301电动机",
+      "type": "Equipment",
+      "attributes": {
+        "description": "电动机设备",
+        "location": "车间C"
+      },
+      "aliases": []
+    },
+    {
+      "name": "出口压力下降20%",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "压力异常现象"
+      },
+      "aliases": []
+    },
+    {
+      "name": "机械密封泄漏",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "密封故障现象"
+      },
+      "aliases": []
+    },
+    {
+      "name": "异常声音",
+      "type": "Phenomenon",
+      "attributes": {
+        "description": "声音异常现象"
+      },
+      "aliases": []
+    },
+    {
+      "name": "叶轮堵塞",
+      "type": "Cause",
+      "attributes": {
+        "description": "叶轮故障原因"
+      },
+      "aliases": []
+    },
+    {
+      "name": "法兰连接螺栓松动",
+      "type": "Cause",
+      "attributes": {
+        "description": "连接松动原因"
+      },
+      "aliases": []
+    },
+    {
+      "name": "轴承润滑不足",
+      "type": "Cause",
+      "attributes": {
+        "description": "润滑不良原因"
+      },
+      "aliases": []
+    },
+    {
+      "name": "停机并清理叶轮异物",
+      "type": "Solution",
+      "attributes": {
+        "description": "清理维护措施"
+      },
+      "aliases": []
+    },
+    {
+      "name": "紧固所有螺栓",
+      "type": "Solution",
+      "attributes": {
+        "description": "紧固维护措施"
+      },
+      "aliases": []
+    },
+    {
+      "name": "更换轴承并补充润滑脂",
+      "type": "Solution",
+      "attributes": {
+        "description": "轴承维护措施"
+      },
+      "aliases": []
+    }
+  ],
+  "relationships": [
+    {
+      "start_entity": "P-101离心泵",
+      "end_entity": "出口压力下降20%",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "V-201反应釜",
+      "end_entity": "机械密封泄漏",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "M-301电动机",
+      "end_entity": "异常声音",
+      "relation_type": "HAS_PHENOMENON",
+      "properties": {}
+    },
+    {
+      "start_entity": "出口压力下降20%",
+      "end_entity": "叶轮堵塞",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "机械密封泄漏",
+      "end_entity": "法兰连接螺栓松动",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "异常声音",
+      "end_entity": "轴承润滑不足",
+      "relation_type": "CAUSED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "叶轮堵塞",
+      "end_entity": "停机并清理叶轮异物",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "法兰连接螺栓松动",
+      "end_entity": "紧固所有螺栓",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    },
+    {
+      "start_entity": "轴承润滑不足",
+      "end_entity": "更换轴承并补充润滑脂",
+      "relation_type": "SOLVED_BY",
+      "properties": {}
+    }
+  ]
+}

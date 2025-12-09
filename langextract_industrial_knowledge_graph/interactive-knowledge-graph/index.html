@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>交互式工业故障知识图谱</title>
+    <script src="https://unpkg.com/cytoscape@3.28.1/dist/cytoscape.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+        
+        .header p {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+        
+        .controls {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .control-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            min-width: 80px;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            border: 2px solid #3498db;
+            border-radius: 25px;
+            outline: none;
+            font-size: 14px;
+            width: 250px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box:focus {
+            border-color: #2980b9;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(45deg, #95a5a6, #7f8c8d);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(149, 165, 166, 0.4);
+        }
+        
+        .btn-success {
+            background: linear-gradient(45deg, #2ecc71, #27ae60);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(45deg, #f39c12, #e67e22);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+        
+        .graph-container {
+            margin: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            height: 600px;
+            position: relative;
+        }
+        
+        #cy {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .info-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            min-width: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .info-panel.active {
+            display: block;
+        }
+        
+        .info-panel h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        .info-item {
+            margin: 10px 0;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .info-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #7f8c8d;
+            font-size: 0.9em;
+        }
+        
+        .legend {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            margin: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .legend h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.3em;
+        }
+        
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .legend-item:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .legend-text {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .stats-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            margin: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+        
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #7f8c8d;
+            transition: color 0.3s ease;
+        }
+        
+        .close-btn:hover {
+            color: #e74c3c;
+        }
+        
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .control-group {
+                justify-content: center;
+            }
+            
+            .search-box {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .info-panel {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                max-width: 400px;
+                max-height: 80%;
+            }
+            
+            .legend-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏭 交互式工业故障知识图谱</h1>
+        <p>基于LangExtract + Neo4j + Cytoscape.js 的智能知识图谱可视化系统</p>
+    </div>
+    
+    <div class="controls">
+        <div class="control-group">
+            <label for="search">🔍 搜索节点:</label>
+            <input type="text" id="search" class="search-box" placeholder="输入节点名称...">
+        </div>
+        <button class="btn btn-primary" onclick="searchNode()">搜索</button>
+        <button class="btn btn-secondary" onclick="clearSearch()">清除</button>
+        <button class="btn btn-success" onclick="fitGraph()">适应视图</button>
+        <button class="btn btn-warning" onclick="resetLayout()">重新布局</button>
+        <button class="btn btn-danger" onclick="exportImage()">导出图片</button>
+    </div>
+    
+    <div class="graph-container">
+        <div id="cy"></div>
+        <div class="info-panel" id="infoPanel">
+            <button class="close-btn" onclick="closeInfoPanel()">&times;</button>
+            <h3 id="infoTitle">节点信息</h3>
+            <div id="infoContent"></div>
+        </div>
+    </div>
+    
+    <div class="stats-panel">
+        <div class="stat-card" style="background: linear-gradient(45deg, #3498db, #2980b9);">
+            <div class="stat-number" id="entityCount">12</div>
+            <div class="stat-label">实体数量</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(45deg, #e74c3c, #c0392b);">
+            <div class="stat-number" id="relationCount">9</div>
+            <div class="stat-label">关系数量</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(45deg, #f39c12, #e67e22);">
+            <div class="stat-number" id="typeCount">4</div>
+            <div class="stat-label">实体类型</div>
+        </div>
+        <div class="stat-card" style="background: linear-gradient(45deg, #2ecc71, #27ae60);">
+            <div class="stat-number" id="connectedCount">0</div>
+            <div class="stat-label">已选节点连接数</div>
+        </div>
+    </div>
+    
+    <div class="legend">
+        <h3>🎨 图例说明</h3>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-color" style="background: #3498db;"></div>
+                <span class="legend-text">🔧 设备实体</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #f1c40f;"></div>
+                <span class="legend-text">⚠️ 故障现象</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #e74c3c;"></div>
+                <span class="legend-text">🔍 故障原因</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: #2ecc71;"></div>
+                <span class="legend-text">✅ 解决措施</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 知识图谱数据
+        const knowledgeData = {
+            "entities": [
+                {"name": "P-101离心泵", "type": "Equipment", "attributes": {"description": "离心泵设备", "location": "车间A"}, "aliases": []},
+                {"name": "V-201反应釜", "type": "Equipment", "attributes": {"description": "反应釜设备", "location": "车间B"}, "aliases": []},
+                {"name": "M-301电动机", "type": "Equipment", "attributes": {"description": "电动机设备", "location": "车间C"}, "aliases": []},
+                {"name": "出口压力下降20%", "type": "Phenomenon", "attributes": {"description": "压力异常现象"}, "aliases": []},
+                {"name": "机械密封泄漏", "type": "Phenomenon", "attributes": {"description": "密封故障现象"}, "aliases": []},
+                {"name": "异常声音", "type": "Phenomenon", "attributes": {"description": "声音异常现象"}, "aliases": []},
+                {"name": "叶轮堵塞", "type": "Cause", "attributes": {"description": "叶轮故障原因"}, "aliases": []},
+                {"name": "法兰连接螺栓松动", "type": "Cause", "attributes": {"description": "连接松动原因"}, "aliases": []},
+                {"name": "轴承润滑不足", "type": "Cause", "attributes": {"description": "润滑不良原因"}, "aliases": []},
+                {"name": "停机并清理叶轮异物", "type": "Solution", "attributes": {"description": "清理维护措施"}, "aliases": []},
+                {"name": "紧固所有螺栓", "type": "Solution", "attributes": {"description": "紧固维护措施"}, "aliases": []},
+                {"name": "更换轴承并补充润滑脂", "type": "Solution", "attributes": {"description": "轴承维护措施"}, "aliases": []}
+            ],
+            "relationships": [
+                {"start_entity": "P-101离心泵", "end_entity": "出口压力下降20%", "relation_type": "HAS_PHENOMENON", "properties": {}},
+                {"start_entity": "V-201反应釜", "end_entity": "机械密封泄漏", "relation_type": "HAS_PHENOMENON", "properties": {}},
+                {"start_entity": "M-301电动机", "end_entity": "异常声音", "relation_type": "HAS_PHENOMENON", "properties": {}},
+                {"start_entity": "出口压力下降20%", "end_entity": "叶轮堵塞", "relation_type": "CAUSED_BY", "properties": {}},
+                {"start_entity": "机械密封泄漏", "end_entity": "法兰连接螺栓松动", "relation_type": "CAUSED_BY", "properties": {}},
+                {"start_entity": "异常声音", "end_entity": "轴承润滑不足", "relation_type": "CAUSED_BY", "properties": {}},
+                {"start_entity": "叶轮堵塞", "end_entity": "停机并清理叶轮异物", "relation_type": "SOLVED_BY", "properties": {}},
+                {"start_entity": "法兰连接螺栓松动", "end_entity": "紧固所有螺栓", "relation_type": "SOLVED_BY", "properties": {}},
+                {"start_entity": "轴承润滑不足", "end_entity": "更换轴承并补充润滑脂", "relation_type": "SOLVED_BY", "properties": {}}
+            ]
+        };
+
+        // 实体类型配置
+        const entityTypeConfig = {
+            'Equipment': { color: '#3498db', shape: 'ellipse', label: '🔧 设备' },
+            'Phenomenon': { color: '#f1c40f', shape: 'diamond', label: '⚠️ 现象' },
+            'Cause': { color: '#e74c3c', shape: 'rectangle', label: '🔍 原因' },
+            'Solution': { color: '#2ecc71', shape: 'triangle', label: '✅ 措施' }
+        };
+
+        // 关系类型配置
+        const relationTypeConfig = {
+            'HAS_PHENOMENON': { color: '#9b59b6', style: 'solid' },
+            'CAUSED_BY': { color: '#e67e22', style: 'dashed' },
+            'SOLVED_BY': { color: '#27ae60', style: 'solid' }
+        };
+
+        let cy;
+
+        // 初始化图谱
+        function initGraph() {
+            const elements = [];
+            
+            // 添加节点
+            knowledgeData.entities.forEach(entity => {
+                const config = entityTypeConfig[entity.type] || entityTypeConfig['Equipment'];
+                elements.push({
+                    data: {
+                        id: entity.name,
+                        label: entity.name,
+                        type: entity.type,
+                        description: entity.attributes.description || '',
+                        location: entity.attributes.location || '',
+                        config: config
+                    }
+                });
+            });
+
+            // 添加边
+            knowledgeData.relationships.forEach(rel => {
+                const relConfig = relationTypeConfig[rel.relation_type] || relationTypeConfig['HAS_PHENOMENON'];
+                elements.push({
+                    data: {
+                        id: `${rel.start_entity}-${rel.end_entity}`,
+                        source: rel.start_entity,
+                        target: rel.end_entity,
+                        label: rel.relation_type,
+                        type: rel.relation_type,
+                        style: relConfig
+                    }
+                });
+            });
+
+            cy = cytoscape({
+                container: document.getElementById('cy'),
+                elements: elements,
+                style: [
+                    {
+                        selector: 'node',
+                        style: {
+                            'background-color': 'data(config.color)',
+                            'label': 'data(label)',
+                            'text-valign': 'center',
+                            'text-halign': 'center',
+                            'color': '#fff',
+                            'font-size': '12px',
+                            'font-weight': 'bold',
+                            'text-outline-width': '2px',
+                            'text-outline-color': 'data(config.color)',
+                            'width': '60px',
+                            'height': '60px',
+                            'shape': 'data(config.shape)',
+                            'border-width': '3px',
+                            'border-color': '#fff',
+                            'shadow-blur': '10px',
+                            'shadow-color': 'rgba(0,0,0,0.3)',
+                            'shadow-offset-x': '0px',
+                            'shadow-offset-y': '5px'
+                        }
+                    },
+                    {
+                        selector: 'edge',
+                        style: {
+                            'width': '3px',
+                            'line-color': 'data(style.color)',
+                            'target-arrow-color': 'data(style.color)',
+                            'target-arrow-shape': 'triangle',
+                            'curve-style': 'bezier',
+                            'label': 'data(label)',
+                            'font-size': '10px',
+                            'font-weight': 'bold',
+                            'color': '#2c3e50',
+                            'text-background-color': '#fff',
+                            'text-background-opacity': '0.8',
+                            'text-background-padding': '3px',
+                            'line-style': 'data(style.style)'
+                        }
+                    },
+                    {
+                        selector: 'node:selected',
+                        style: {
+                            'border-width': '5px',
+                            'border-color': '#f39c12',
+                            'shadow-blur': '15px',
+                            'shadow-color': 'rgba(243, 156, 18, 0.6)',
+                            'shadow-offset-x': '0px',
+                            'shadow-offset-y': '8px'
+                        }
+                    },
+                    {
+                        selector: 'edge:selected',
+                        style: {
+                            'width': '5px',
+                            'line-color': '#f39c12',
+                            'target-arrow-color': '#f39c12'
+                        }
+                    }
+                ],
+                layout: {
+                    name: 'cose',
+                    idealEdgeLength: 100,
+                    nodeOverlap: 20,
+                    refresh: 20,
+                    fit: true,
+                    padding: 30,
+                    randomize: false,
+                    componentSpacing: 100,
+                    nodeRepulsion: 400000,
+                    edgeElasticity: 100,
+                    nestingFactor: 5,
+                    gravity: 80,
+                    numIter: 1000,
+                    initialTemp: 200,
+                    coolingFactor: 0.95,
+                    minTemp: 1.0
+                },
+                wheelSensitivity: 0.1,
+                minZoom: 0.1,
+                maxZoom: 3
+            });
+
+            // 添加事件监听器
+            cy.on('tap', 'node', function(evt) {
+                const node = evt.target;
+                showNodeInfo(node);
+                highlightConnected(node);
+            });
+
+            cy.on('tap', function(evt) {
+                if (evt.target === cy) {
+                    closeInfoPanel();
+                    clearHighlights();
+                }
+            });
+
+            // 更新统计信息
+            updateStats();
+        }
+
+        // 显示节点信息
+        function showNodeInfo(node) {
+            const data = node.data();
+            const panel = document.getElementById('infoPanel');
+            const title = document.getElementById('infoTitle');
+            const content = document.getElementById('infoContent');
+
+            title.textContent = `${data.label} - ${entityTypeConfig[data.type]?.label || data.type}`;
+            
+            let html = `
+                <div class="info-item">
+                    <div class="info-label">实体名称</div>
+                    <div class="info-value">${data.label}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">实体类型</div>
+                    <div class="info-value">${entityTypeConfig[data.type]?.label || data.type}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">描述信息</div>
+                    <div class="info-value">${data.description || '无'}</div>
+                </div>
+            `;
+
+            if (data.location) {
+                html += `
+                    <div class="info-item">
+                        <div class="info-label">位置信息</div>
+                        <div class="info-value">${data.location}</div>
+                    </div>
+                `;
+            }
+
+            // 获取连接的关系
+            const connectedEdges = node.connectedEdges();
+            const relationships = connectedEdges.map(edge => {
+                const source = edge.source().data('label');
+                const target = edge.target().data('label');
+                const relation = edge.data('label');
+                const isOutgoing = edge.source().id() === node.id();
+                
+                return {
+                    from: isOutgoing ? source : target,
+                    to: isOutgoing ? target : source,
+                    relation: relation
+                };
+            });
+
+            if (relationships.length > 0) {
+                html += '<div class="info-item"><div class="info-label">相关关系</div><div class="info-value">';
+                relationships.forEach(rel => {
+                    html += `<div style="margin: 5px 0; padding: 5px; background: #fff; border-radius: 5px;">
+                        ${rel.from} → ${rel.relation} → ${rel.to}
+                    </div>`;
+                });
+                html += '</div></div>';
+            }
+
+            content.innerHTML = html;
+            panel.classList.add('active');
+        }
+
+        // 高亮连接的节点
+        function highlightConnected(node) {
+            cy.elements().removeClass('highlighted dimmed');
+            
+            const connected = node.closedNeighborhood();
+            cy.elements().addClass('dimmed');
+            connected.removeClass('dimmed').addClass('highlighted');
+            
+            // 更新连接数统计
+            const connectedCount = connected.edges().length;
+            document.getElementById('connectedCount').textContent = connectedCount;
+        }
+
+        // 清除高亮
+        function clearHighlights() {
+            cy.elements().removeClass('highlighted dimmed');
+            document.getElementById('connectedCount').textContent = '0';
+        }
+
+        // 搜索节点
+        function searchNode() {
+            const searchTerm = document.getElementById('search').value.toLowerCase();
+            if (!searchTerm) return;
+
+            const matched = cy.nodes().filter(node => 
+                node.data('label').toLowerCase().includes(searchTerm)
+            );
+
+            if (matched.length > 0) {
+                cy.elements().removeClass('highlighted dimmed');
+                cy.elements().addClass('dimmed');
+                matched.removeClass('dimmed').addClass('highlighted');
+                
+                // 聚焦到第一个匹配节点
+                cy.center(matched[0]);
+                cy.zoom({
+                    level: 1.5,
+                    position: matched[0].position()
+                });
+                
+                // 显示第一个匹配节点的信息
+                showNodeInfo(matched[0]);
+            } else {
+                alert('未找到匹配的节点');
+            }
+        }
+
+        // 清除搜索
+        function clearSearch() {
+            document.getElementById('search').value = '';
+            clearHighlights();
+            closeInfoPanel();
+        }
+
+        // 适应视图
+        function fitGraph() {
+            cy.fit();
+            closeInfoPanel();
+        }
+
+        // 重新布局
+        function resetLayout() {
+            cy.layout({
+                name: 'cose',
+                idealEdgeLength: 100,
+                nodeOverlap: 20,
+                refresh: 20,
+                fit: true,
+                padding: 30,
+                randomize: true,
+                componentSpacing: 100,
+                nodeRepulsion: 400000,
+                edgeElasticity: 100,
+                nestingFactor: 5,
+                gravity: 80,
+                numIter: 1000,
+                initialTemp: 200,
+                coolingFactor: 0.95,
+                minTemp: 1.0
+            }).run();
+            closeInfoPanel();
+        }
+
+        // 导出图片
+        function exportImage() {
+            const png = cy.png({ 
+                full: true, 
+                scale: 2,
+                bg: 'white'
+            });
+            
+            const link = document.createElement('a');
+            link.download = 'knowledge-graph.png';
+            link.href = png;
+            link.click();
+        }
+
+        // 关闭信息面板
+        function closeInfoPanel() {
+            document.getElementById('infoPanel').classList.remove('active');
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            const entities = cy.nodes();
+            const edges = cy.edges();
+            const types = new Set(entities.map(node => node.data('type')));
+
+            document.getElementById('entityCount').textContent = entities.length;
+            document.getElementById('relationCount').textContent = edges.length;
+            document.getElementById('typeCount').textContent = types.size;
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeInfoPanel();
+                clearHighlights();
+            }
+            if (e.key === 'Enter' && document.activeElement.id === 'search') {
+                searchNode();
+            }
+        });
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initGraph();
+        });
+    </script>
+</body>
+</html>
